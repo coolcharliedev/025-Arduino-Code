@@ -84,9 +84,12 @@ void displayOled(String header, String line1, float tds, float stageElapsed, flo
   //from being used in the arduinos s ram
 
   if (tds >= 0) {
-    display.print(F("TDS: "));
+
+    //display.setTextSize(1);
+    display.print(F("TDS "));
     display.print(tds, 1);
-    display.println(F(" ppm"));
+    //display.println(F(" ppm"));
+    //display.setTextSize(1);
   }
 
   if (stageElapsed >= 0) {
@@ -170,7 +173,10 @@ void loop() {
   }*/
   // STATE 0
   if (currentState == 0){
-    displayOled("Standby", "Press start", -1, -1, -1);
+
+    tds.update();
+    float tdsVal = tds.getTdsValue(); 
+    displayOled("Standby", "Press start", tdsVal, -1, -1);
 
     // Check if START button is pressed
     if(digitalRead(startPin) == LOW)            // Check if the button is pressed Pin used is A5. You can use any Pin. 
@@ -200,19 +206,25 @@ void loop() {
     }
   }
   // STATE 2
+  
   else if (currentState == 2){
-    if(millis() - startOfPPumpPumpingVersion1First >= (2000UL)){
+    if(millis() - startOfPPumpPumpingVersion1First >= (3000UL)){
       Servo1.writeMicroseconds(1482);
       startOfPPumpPumpingVersion1First = millis();
       currentState = 11;
+
+      
     }else
     
     {
       displayOled("Dispensing", "Dispensing", -1, ((millis() - startOfPPumpPumpingVersion1First) / 1000), ((millis() - processBegin)/1000));
 
 
+      dcmotor.setSpeed(255);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
+      dcmotor.run(BACKWARD);
+
       //ROTATE SERVO
-      Servo1.write(60);
+      Servo1.write(200);
       //delay(540*5);
       //Servo1.writeMicroseconds(1482);
       delay(20);
@@ -227,7 +239,7 @@ void loop() {
   }
 
   else if (currentState == 11){
-    if(millis() - startOfPPumpPumpingVersion1First >= (12000UL)){
+    if(millis() - startOfPPumpPumpingVersion1First >= (20000UL)){
       startOfPPumpPumpingVersion1First = millis();
       currentState = filtering;
       dcmotor.setSpeed(0);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
@@ -237,8 +249,8 @@ void loop() {
     {
       displayOled("Mixing", "Mixing", -1, ((millis() - startOfPPumpPumpingVersion1First) / 1000), ((millis() - processBegin)/1000));
       //BEGIN STIRRING
-      dcmotor.setSpeed(155);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
-      dcmotor.run(FORWARD);
+      dcmotor.setSpeed(255);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
+      dcmotor.run(BACKWARD);
 
 
       //ROTATE SERVO
@@ -294,9 +306,9 @@ void loop() {
     unsigned long ctime = millis();
     //continue running until necessary amoung of time elapsed
 
-    if(ctime - startOfPPumpPumpingVersion1First >= (20000UL)){
+    if(ctime - startOfPPumpPumpingVersion1First >= (180000UL)){
       ppump.run(RELEASE);
-      if(cycleCounter >= 1){
+      if(cycleCounter >= 0){
         currentState = 6;
         startOfPPumpPumpingVersion1First = millis();
       } else {
@@ -316,13 +328,24 @@ void loop() {
   // STATE 6
   else if (currentState == 6){
 
-    displayOled("Finishing", "Returning blood to patient", -1, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
-    dpump.setSpeed(230);
-    dpump.run(FORWARD);
+    displayOled("Finishing 1", "Returning blood to patient", -1, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
 
     ppump.setSpeed(240);
     ppump.run(FORWARD);
-    if (millis() - startOfPPumpPumpingVersion1First >= 120000UL){
+    if (millis() - startOfPPumpPumpingVersion1First >= 180000UL){
+    dpump.run(RELEASE);
+    ppump.run(RELEASE);
+    cycleCounter = 0;
+    currentState = 60;
+    startOfPPumpPumpingVersion1First = millis();
+    }
+  }else if (currentState == 60){
+
+    displayOled("Finishing 2", "Returning blood to patient", -1, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
+    dpump.setSpeed(230);
+    dpump.run(FORWARD);
+
+    if (millis() - startOfPPumpPumpingVersion1First >= 50000){
     dpump.run(RELEASE);
     ppump.run(RELEASE);
     cycleCounter = 0;
