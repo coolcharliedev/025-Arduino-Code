@@ -237,7 +237,7 @@ void loop() {
       dcmotor.run(BACKWARD);
 
       //ROTATE SERVO
-      //Servo1.write(200);   //testesttt
+      Servo1.write(200);   //testesttt
       //delay(540*5);
       //Servo1.writeMicroseconds(1482);
       delay(20);
@@ -290,7 +290,7 @@ void loop() {
     unsigned long ctime = millis();
     //continue running until necessary amoung of time elapsed
 
-    if(ctime - startOfPPumpPumpingVersion1First >= (20000UL)){
+    if(ctime - startOfPPumpPumpingVersion1First >= (180000UL)){
       startOfPPumpPumpingVersion1First = millis();
       currentState = detection;
     }else{
