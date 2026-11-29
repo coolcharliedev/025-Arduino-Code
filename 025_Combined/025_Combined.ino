@@ -14,6 +14,9 @@ int detection = 4;
 int refilter = 5;
 int finish = 6;
 
+int returnToPhase = -100;
+unsigned long pausedStateTimerRecovery = 1000;
+
 // GLOBAL VARIABLE DECLARATION
 
 int cycleCounter = 0;
@@ -160,13 +163,23 @@ void setup() {
 
 void loop() {
   if(digitalRead(endPin) == LOW){
-    //EMERGENCY STOP
-    dcmotor.run(RELEASE);
-    spump.run(RELEASE);
-    dpump.run(RELEASE);
-    ppump.run(RELEASE);
-    Servo1.writeMicroseconds(1482);
-    currentState = -1;
+    if(currentState != -1){
+      //EMERGENCY STOP
+      dcmotor.run(RELEASE);
+      spump.run(RELEASE);
+      dpump.run(RELEASE);
+      ppump.run(RELEASE);
+      Servo1.writeMicroseconds(1482);
+
+      
+
+      // RECOVER PREVIOUS PHASE
+      returnToPhase = currentState;
+      pausedStateTimerRecovery = millis();
+
+      currentState = -1;
+    }
+    
   }
   /*if(digitalRead(startPin) == LOW){
     currentState++;
@@ -224,7 +237,7 @@ void loop() {
       dcmotor.run(BACKWARD);
 
       //ROTATE SERVO
-      Servo1.write(200);
+      //Servo1.write(200);   //testesttt
       //delay(540*5);
       //Servo1.writeMicroseconds(1482);
       delay(20);
@@ -353,9 +366,23 @@ void loop() {
     finalTime = millis();
     }
   }else if(currentState == -1){
-    displayOled("STOPPED", "Emergency Stop Triggered.", -1, -1, -1);
-    delay(2000);
-    currentState = 0;
+    tds.update();
+    float tdsVal = tds.getTdsValue(); 
+
+    displayOled("Paused", "Stop triggerred.", tdsVal, -1, -1);
+    delay(20);
+
+    Serial.println(digitalRead(endPin));
+
+    if(digitalRead(startPin) == LOW){
+       currentState = returnToPhase;
+       processBegin = processBegin + (millis() - pausedStateTimerRecovery);
+       startOfPPumpPumpingVersion1First = startOfPPumpPumpingVersion1First + (millis() - pausedStateTimerRecovery);
+
+       Serial.println("CHANGING TO RECOVERY");
+       Serial.println(returnToPhase);
+    }
+    //currentState = 0;
   }else if(currentState == -2){
     display.clearDisplay();
   
