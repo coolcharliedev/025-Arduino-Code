@@ -20,6 +20,7 @@ unsigned long pausedStateTimerRecovery = 1000;
 // GLOBAL VARIABLE DECLARATION
 
 int cycleCounter = 0;
+
 int currentState = -2;
 float tdsValue;
 float liquidLevel;
@@ -28,6 +29,7 @@ unsigned long processBegin;
 unsigned long finalTime;
 
 // CONSTANT VARIABLE DECLARATION
+int motorSpeed = 210;
 
 // DC MOTOR
 AF_DCMotor dcmotor(1);
@@ -209,7 +211,7 @@ void loop() {
     if(digitalRead(LLpin)==HIGH){
       displayOled("Pumping", "Pumping to test", -1, ((millis() - startOfPPumpPumpingVersion1First) / 1000), ((millis() - processBegin)/1000));
 
-      spump.setSpeed(215); // Just check how the pump works. You can increase or decrease the speed same as other motors/pumps.
+      spump.setSpeed(255); // Just check how the pump works. You can increase or decrease the speed same as other motors/pumps.
       spump.run(FORWARD);
     }else{
       spump.setSpeed(0); // Just check how the pump works. You can increase or decrease the speed same as other motors/pumps.
@@ -230,7 +232,7 @@ void loop() {
     {
       displayOled("Mixing & Dispensing", "Mixing", -1, ((millis() - startOfPPumpPumpingVersion1First) / 1000), ((millis() - processBegin)/1000));
       //BEGIN STIRRING
-      dcmotor.setSpeed(255);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
+      dcmotor.setSpeed(motorSpeed);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
       dcmotor.run(BACKWARD);
 
 
@@ -262,7 +264,7 @@ void loop() {
       displayOled("Dispensing", "Dispensing", -1, ((millis() - startOfPPumpPumpingVersion1First) / 1000), ((millis() - processBegin)/1000));
 
 
-      dcmotor.setSpeed(255);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
+      dcmotor.setSpeed(motorSpeed);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
       dcmotor.run(BACKWARD);
 
       //ROTATE SERVO
@@ -291,7 +293,7 @@ void loop() {
     {
       displayOled("Mixing", "Mixing", -1, ((millis() - startOfPPumpPumpingVersion1First) / 1000), ((millis() - processBegin)/1000));
       //BEGIN STIRRING
-      dcmotor.setSpeed(255);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
+      dcmotor.setSpeed(motorSpeed);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
       dcmotor.run(BACKWARD);
 
 
@@ -374,7 +376,7 @@ void loop() {
 
     ppump.setSpeed(240);
     ppump.run(FORWARD);
-    if (millis() - startOfPPumpPumpingVersion1First >= 180000UL){
+    if (millis() - startOfPPumpPumpingVersion1First >= 160000UL){
     dpump.run(RELEASE);
     ppump.run(RELEASE);
     cycleCounter = 0;
@@ -384,7 +386,7 @@ void loop() {
   }else if (currentState == 60){
 
     displayOled("Finish 2", "Returning blood to patient", -1, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
-    dpump.setSpeed(230);
+    dpump.setSpeed(255);//change change
     dpump.run(FORWARD);
 
     if (millis() - startOfPPumpPumpingVersion1First >= 50000){
@@ -449,7 +451,7 @@ void loop() {
     display.println(F("s"));
 
     display.display();
-    delay(2000);
+    delay(10000);
     currentState = 0;
   }
 }
