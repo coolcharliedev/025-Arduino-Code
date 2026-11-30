@@ -91,6 +91,7 @@ void displayOled(String header, String line1, float tds, float stageElapsed, flo
     //display.setTextSize(1);
     display.print(F("TDS "));
     display.print(tds, 1);
+    display.println("");
     //display.println(F(" ppm"));
     //display.setTextSize(1);
   }
@@ -208,14 +209,42 @@ void loop() {
     if(digitalRead(LLpin)==HIGH){
       displayOled("Pumping", "Pumping to test", -1, ((millis() - startOfPPumpPumpingVersion1First) / 1000), ((millis() - processBegin)/1000));
 
-      spump.setSpeed(255); // Just check how the pump works. You can increase or decrease the speed same as other motors/pumps.
+      spump.setSpeed(215); // Just check how the pump works. You can increase or decrease the speed same as other motors/pumps.
       spump.run(FORWARD);
     }else{
       spump.setSpeed(0); // Just check how the pump works. You can increase or decrease the speed same as other motors/pumps.
       spump.run(FORWARD);
 
-      currentState = dispensingAmylase;
+      currentState = 1000;
       startOfPPumpPumpingVersion1First = millis();
+    }
+  }
+  else if(currentState == 1000){
+  if(millis() - startOfPPumpPumpingVersion1First >= (3000UL)){
+      startOfPPumpPumpingVersion1First = millis();
+      currentState = 2;
+      dcmotor.setSpeed(0);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
+      dcmotor.run(RELEASE);
+    }else
+    
+    {
+      displayOled("Mixing & Dispensing", "Mixing", -1, ((millis() - startOfPPumpPumpingVersion1First) / 1000), ((millis() - processBegin)/1000));
+      //BEGIN STIRRING
+      dcmotor.setSpeed(255);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
+      dcmotor.run(BACKWARD);
+
+
+      //ROTATE SERVO
+      //delay(540*5);
+      //Servo1.writeMicroseconds(1482);
+      delay(20);
+      //delay(2000);
+
+      //Servo1.write(120);
+      //delay(540);
+      //Servo1.writeMicroseconds(1482);
+      //
+      
     }
   }
   // STATE 2
@@ -237,7 +266,7 @@ void loop() {
       dcmotor.run(BACKWARD);
 
       //ROTATE SERVO
-      //Servo1.write(200);   //testesttt
+      Servo1.write(200);   //testesttt
       //delay(540*5);
       //Servo1.writeMicroseconds(1482);
       delay(20);
@@ -290,7 +319,7 @@ void loop() {
     unsigned long ctime = millis();
     //continue running until necessary amoung of time elapsed
 
-    if(ctime - startOfPPumpPumpingVersion1First >= (20000UL)){
+    if(ctime - startOfPPumpPumpingVersion1First >= (150000UL)){
       startOfPPumpPumpingVersion1First = millis();
       currentState = detection;
     }else{
@@ -319,7 +348,7 @@ void loop() {
     unsigned long ctime = millis();
     //continue running until necessary amoung of time elapsed
 
-    if(ctime - startOfPPumpPumpingVersion1First >= (180000UL)){
+    if(ctime - startOfPPumpPumpingVersion1First >= (150000UL)){
       ppump.run(RELEASE);
       if(cycleCounter >= 0){
         currentState = 6;
@@ -341,7 +370,7 @@ void loop() {
   // STATE 6
   else if (currentState == 6){
 
-    displayOled("Finishing 1", "Returning blood to patient", -1, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
+    displayOled("Finish 1", "Returning blood to patient", -1, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
 
     ppump.setSpeed(240);
     ppump.run(FORWARD);
@@ -354,7 +383,7 @@ void loop() {
     }
   }else if (currentState == 60){
 
-    displayOled("Finishing 2", "Returning blood to patient", -1, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
+    displayOled("Finish 2", "Returning blood to patient", -1, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
     dpump.setSpeed(230);
     dpump.run(FORWARD);
 
