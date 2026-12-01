@@ -252,7 +252,7 @@ void loop() {
   // STATE 2
   
   else if (currentState == 2){
-    if(millis() - startOfPPumpPumpingVersion1First >= (3000UL)){
+    if(millis() - startOfPPumpPumpingVersion1First >= (2500UL)){
       Servo1.writeMicroseconds(1482);
       startOfPPumpPumpingVersion1First = millis();
       currentState = 11;
@@ -371,8 +371,10 @@ void loop() {
   }
   // STATE 6
   else if (currentState == 6){
+    tds.update();
+    float tdsVal = tds.getTdsValue(); 
 
-    displayOled("Finish 1", "Returning blood to patient", -1, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
+    displayOled("Finish 1", "Returning blood to patient", tdsVal, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
 
     ppump.setSpeed(240);
     ppump.run(FORWARD);
@@ -385,7 +387,10 @@ void loop() {
     }
   }else if (currentState == 60){
 
-    displayOled("Finish 2", "Returning blood to patient", -1, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
+    tds.update();
+    float tdsVal = tds.getTdsValue();
+
+    displayOled("Finish 2", "Returning blood to patient", tdsVal, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
     dpump.setSpeed(255);//change change
     dpump.run(FORWARD);
 
