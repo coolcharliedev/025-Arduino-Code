@@ -235,7 +235,7 @@ void loop() {
     }else
     
     {
-      displayOled("Mixing & Dispensing", "Mixing", -1, ((millis() - startOfPPumpPumpingVersion1First) / 1000), ((millis() - processBegin)/1000));
+      displayOled("Premixing", "Mixing", -1, ((millis() - startOfPPumpPumpingVersion1First) / 1000), ((millis() - processBegin)/1000));
       //BEGIN STIRRING
       dcmotor.setSpeed(motorSpeed);          // Set the motor speed here. The motor speed is a 8 bit number 0-255. Where 0 = 0% speed and 255 = 100% speed.
       dcmotor.run(BACKWARD);
@@ -321,7 +321,7 @@ void loop() {
     tds.update();
     float tdsVal = tds.getTdsValue(); 
     
-    ppump.setSpeed(255);
+    ppump.setSpeed(250);
     ppump.run(FORWARD);
     unsigned long ctime = millis();
     //continue running until necessary amoung of time elapsed
