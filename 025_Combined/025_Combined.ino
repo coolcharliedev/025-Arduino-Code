@@ -165,6 +165,7 @@ void setup() {
 }
 
 void loop() {
+  Serial.println(analogRead(A2));
   if(digitalRead(endPin) == LOW){
     if(currentState != -1){
       //EMERGENCY STOP
@@ -203,6 +204,8 @@ void loop() {
         startOfPPumpPumpingVersion1First = millis();
       
     }
+
+    delay(40);
     
   }
   // STATE 1
@@ -220,6 +223,8 @@ void loop() {
       currentState = 1000;
       startOfPPumpPumpingVersion1First = millis();
     }
+
+    delay(40);
   }
   else if(currentState == 1000){
   if(millis() - startOfPPumpPumpingVersion1First >= (3000UL)){
@@ -361,6 +366,8 @@ void loop() {
         startOfPPumpPumpingVersion1First = millis();
       }
 
+      delay(40);
+
       
     }else{
       displayOled("Re-Filtering", "Cycling", tdsVal, ((ctime - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
@@ -378,6 +385,8 @@ void loop() {
 
     ppump.setSpeed(240);
     ppump.run(FORWARD);
+
+    delay(40);
     if (millis() - startOfPPumpPumpingVersion1First >= 160000UL){
     dpump.run(RELEASE);
     ppump.run(RELEASE);
@@ -393,6 +402,8 @@ void loop() {
     displayOled("Finish 2", "Returning blood to patient", tdsVal, ((millis() - startOfPPumpPumpingVersion1First)/(1000)), ((millis() - processBegin)/(1000)));
     dpump.setSpeed(255);//change change
     dpump.run(FORWARD);
+
+    delay(50);
 
     if (millis() - startOfPPumpPumpingVersion1First >= 50000){
     dpump.run(RELEASE);
